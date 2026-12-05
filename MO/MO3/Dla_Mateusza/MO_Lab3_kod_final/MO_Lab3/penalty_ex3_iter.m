@@ -1,15 +1,18 @@
 % Kolejne wartosci kary. Poprzedni wynik jest nowym startem.
 % Na podstawie penalty_ex3_iter.m prowadzacej
 
-function wyniki = penalty_ex3_iter(x0,r_values)
+function [wyniki, sciezki] = penalty_ex3_iter(x0,r_values)
 
 f = @lagrange_fun;
 wyniki = zeros(length(r_values),9);
 k = 0;
 
+sciezki = cell(length(r_values),1);
+
 for M = r_values
     k = k+1;
-    [x0,F,exitflag,output] = penalty_ex1(x0,M);
+    [x0,F,exitflag,output,sc] = penalty_ex1(x0,M);
+    sciezki{k} = sc;
     g = x0(1)+x0(2)-2;
     h = x0(1)+x0(2)-3;
 
