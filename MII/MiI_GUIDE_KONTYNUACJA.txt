@@ -1,0 +1,970 @@
+MODELOWANIE I IDENTYFIKACJA (MiI) — GUIDE DO KONTYNUACJI W NOWYM CZACIE
+Stan: 05.12.2026 | Laboratoria 1–4 | Język: polski
+=======================================================================
+
+CEL TEGO PLIKU
+---------------
+Ten plik jest przekazaniem kontekstu dla kolejnej rozmowy z ChatGPT. Ma
+umożliwić dalszą pracę nad MiI bez opowiadania od początku o laboratoriach,
+strukturze kodu, wynikach i sposobie nauki. Nie jest sprawozdaniem do
+oddania ani nową instrukcją prowadzącego. Zawiera ustalenia z rozmowy,
+informacje sprawdzone w rzeczywistych skryptach/paczkach oraz wyniki
+przesłane przez użytkownika. Jeśli nowa instrukcja lub plik jest sprzeczny
+z tym przewodnikiem, pierwszeństwo ma aktualne źródło prowadzącego.
+
+Użytkownik może rozpocząć nowy czat od wiadomości:
+„To guide z poprzedniej rozmowy o MiI. Przeczytaj go w całości i kontynuuj
+pracę zgodnie z nim. Aktualnie jestem na LAB 4 / następnym labie. Będę
+podsyłał fragmenty kodu, wyniki i instrukcje. Nie zmieniaj naszego stylu
+programowania, chyba że jest ku temu konkretny powód.”
+
+WAŻNE: guide nie zastępuje dostępu do plików. W nowym czacie użytkownik
+powinien załączyć także aktualne ZIP-y lub .m i oficjalne dane/instrukcję,
+jeżeli zadanie dotyczy konkretnego kodu. Nie zakładaj, że ścieżki sandbox
+z poprzedniego czatu nadal działają. Zweryfikuj istnienie plików.
+
+=======================================================================
+1. JAK WSPÓŁPRACOWAĆ Z UŻYTKOWNIKIEM
+=======================================================================
+
+Użytkownik jest studentem kierunku technicznego i realizuje MiI w MATLAB-ie.
+Zależy mu zarówno na poprawnym wykonaniu ćwiczeń, jak i na rozumieniu kodu
+oraz umiejętności samodzielnego wyjaśnienia go prowadzącemu. LAB 1 i LAB 2
+zostały ocenione na 10/10 według informacji z wcześniejszej rozmowy.
+Nie mamy potwierdzonej oceny LAB 3 ani LAB 4.
+
+Sposób pracy wypracowany w kolejnych laboratoriach:
+- Użytkownik przesyła oficjalne materiały, dane i czasami wcześniejsze
+  rozwiązania kolegów. Najpierw porównaj je z obecną instrukcją.
+- Przy nowym labie najpierw ustal wymagania, dostępność danych i plan.
+  Gdy użytkownik prosi o kompletną paczkę, przygotuj faktycznie kompletną
+  paczkę — nie zatrzymuj się na przykładowym fragmencie.
+- Po uruchomieniu programu użytkownik przesyła screeny MATLAB-a i pyta,
+  czy wyniki są poprawne. Zweryfikuj wartości, wymiary, przebiegi oraz
+  wszystkie punkty instrukcji. Nie potwierdzaj rzeczy, których nie widzisz.
+- Potem analizujemy kod bardzo drobnymi krokami. Użytkownik często pyta
+  o jedną konkretną linijkę lub składnik wzoru. Odpowiadaj przede wszystkim
+  na to pytanie; nie tłumacz od nowa całego laboratorium.
+- Użytkownik lubi intuicję „na chłopski rozum”, ale trzeba ją następnie
+  doprecyzować matematycznie. Jeśli jego stwierdzenie jest prawie poprawne,
+  powiedz dokładnie, w czym jest poprawne, a co wymaga korekty. Nie
+  potwierdzaj błędnej intuicji dla samego podtrzymania rozmowy.
+- Przy omawianiu kodu: najpierw sens, potem konkretny zapis, wymiary,
+  przykład liczbowy i powiązanie ze wzorem/instrukcją, jeśli potrzebne.
+  Preferuj krótkie objaśnienia i niewielkie fragmenty kodu. Użytkownik
+  opanował już podstawy MATLAB-a, MNK, SMNK i GP, ale nadal utrwala teorię.
+- Gdy użytkownik pyta „gdzie to jest w kodzie”, otwórz jego rzeczywisty
+  skrypt i podaj prawdziwą nazwę funkcji/zmiennej oraz odpowiednie linie.
+  Nie podawaj wymyślonej wersji jako dosłownego cytatu. W LAB 3 pojawiło
+  się już nieporozumienie z powodu przykładowej macierzy H, która w pliku
+  była tworzona przez regression_creator(), a nie zapisana bezpośrednio.
+- Wypowiedzi po polsku, naturalnie i rzeczowo. Użytkownik używa języka
+  potocznego („gitarka”, „kminie”, „nie czaję”). Można odpowiedzieć luźno,
+  ale zachowaj precyzję. Nie potrzebuje nadmiernej pochwały w każdej
+  odpowiedzi. Nie zwracaj się do niego imieniem.
+- Nie narzucaj niepotrzebnych dodatkowych metod ani długich wykładów.
+  Dodatkowy wykres może być cenny, jeżeli pomaga w interpretacji, a nie
+  jest tylko ozdobą. Jasno rozróżnij wymagania od rozszerzeń.
+- Gdy istnieje realny problem (np. brak MAT, toolboxa, niejasny parametr),
+  wskaż go konkretnie. Nie pytaj ponownie o rzeczy, które są już podane.
+- Nigdy nie korzystaj z danych testowych przy estymacji, doborze modelu
+  lub hiperparametrów, jeśli ma to być uczciwy niezależny test. Porównanie
+  wariantów po teście jest analizą, nie dowodem generalizacji na nowe dane.
+
+=======================================================================
+2. STANDARD NASZEGO KODU MATLAB — NAJWAŻNIEJSZE USTALENIA
+=======================================================================
+
+Począwszy od LAB 2, preferowana jest prosta struktura pojedynczego skryptu
+z lokalnymi funkcjami na końcu. Najlepszy aktualny wzorzec to LAB 4:
+
+    clear; clc; close all;
+
+    %% SETUP
+    [Data, Config] = Setup();
+
+    %% OBLICZENIA
+    Models = model_estimation(Data, Config);
+    Results = model_testing(Data, Models, Config);
+
+    %% WYNIKI
+    present_results(Data, Config, Models, Results);
+
+    %% =========================================================
+    % Funkcje matematyczne
+    %% =========================================================
+    function Models = model_estimation(Data, Config)
+        % ...
+    end
+    % Pozostałe obliczenia, regresory, metryki itd.
+
+    %% =========================================================
+    % Prezentacja wynikow
+    %% =========================================================
+    function present_results(Data, Config, Models, Results)
+        % ...
+    end
+    % show_data(), show_predictions(), show_metrics(), style_axes() ...
+
+    %% =========================================================
+    % Konfiguracja
+    %% =========================================================
+    function [Data, Config] = Setup()
+        % ...
+    end
+
+To szablon, nie obowiązek identycznej liczby argumentów. W LAB 3 mamy
+[Data, Reference, Config] = Setup(), bo prowadzący podał funkcję odniesienia.
+W LAB 2 są Data_clean, Data_noisy, Models_clean, Models_noisy. LAB 1 ma
+starszą strukturę z I_Data, V_Data; nie należy jej mechanicznie przepisywać.
+
+2.1 Konwencje
+- Nazwy funkcji i zmiennych zasadniczo angielskie, zgodnie z istniejącymi
+  plikami: Setup, model_estimation, regression_creator, model_testing,
+  present_results, error_metrics, show_..., Data, Config, Models, Results,
+  Reference, Work_data, residuals, y_pred, train_idx, test_idx.
+- Komentarze krótkie po polsku; w dotychczasowych .m najczęściej bez
+  polskich znaków dla przenośności. Tytuły wykresów i tabel po polsku.
+- Funkcja Setup() NA KOŃCU skryptu. W niej wczytanie danych, wyciąganie
+  struktur, czas, podział uczący/testowy, parametry konfiguracyjne,
+  warianty, parametry startowe, ziarno losowania. Nie rozsypuj magicznych
+  liczb w wielu funkcjach. Parametry wynikające bezpośrednio z algorytmu
+  (np. 2 w kwadracie) pozostają we wzorach.
+- Główne sekcje mają być bardzo krótkie i czytelne. Matematyka i wykresy
+  nie powinny być długą serią poleceń w części głównej.
+- Data to dane wejściowe/przygotowane regresory i indeksy, Config to
+  ustawienia użytkownika, Reference to prawda referencyjna (jeśli jest),
+  Models to estymaty/wyuczone obiekty i parametry, Results to predykcje,
+  testy oraz metryki. W prostszych zadaniach wyniki mogą być w Models,
+  jak w LAB 3. Nie komplikuj architektury bez potrzeby.
+- Przy wariantach korzystaj z tablic struktur, np. Models.kernel(i).GP,
+  Models.MNK(i).b, Models.method3(i).X. Parametry do etykiet zapisz obok
+  wyników. Preferuj prostą pętlę po Config zamiast kopiowania bloków.
+- Funkcje lokalne zamiast rozbijania na kilkanaście małych .m, chyba że
+  Simulink/inna technologia lub instrukcja wymaga inaczej. Nie używaj
+  klas, rozbudowanych frameworków ani nadmiarowych abstrakcji.
+- Oryginalne dane zostaw nienaruszone; load do Work_data, następnie
+  przygotuj kopię. Nie poprawiaj ręcznie odstających próbek, nawet
+  jeśli psują wyniki (przykład LAB 2: yye(1)=1).
+- Wektory sygnałów sprowadzaj do kolumn przez (:). Sprawdź długości,
+  okres próbkowania, indeksowanie i wymiary macierzy. Dla N próbek
+  model z opóźnieniem jednego kroku zwykle ma N-1 równań.
+- MNK: theta = H \ Y albo X \ Y, nie inv(H'*H)*H'*Y. WMNK zgodnie
+  z instrukcją, np. (H'*W*H) \ (H'*W*Y), ewentualnie stabilniejszy
+  ważony least-squares przy zachowaniu tego samego problemu.
+- W pętli dynamicznej prealokuj wektory/macierz. NaN dla elementów,
+  których nie wyznaczamy (np. SD warunku początkowego), zamiast
+  wprowadzania sztucznych zer do metryk.
+- Sprawdź indeksowanie wejścia w konkretnym zadaniu! LAB 1/2: u(k),
+  LAB 4: u(k-1). To nie literówka, tylko różne modele dyskretne.
+- Używaj toolboxów tylko, gdy są potrzebne: fitrgp/predict/mvnrnd to
+  Statistics and Machine Learning Toolbox; tf/lsim to Control System
+  Toolbox. LAB 4 nie wymaga Simulinka ani System Identification Toolbox.
+
+2.2 Wykresy i prezentacja wyników
+Dotychczasowe wykresy miały problem z ciemnym motywem MATLAB-a. Rozwiązanie:
+nie polegać na domyślnych kolorach. Każda figura na białym tle, czarne
+osie i tekst, jawne kolory modeli i jasna legenda.
+
+Przykład z LAB 4 (sprawdzony rzeczywisty kod):
+
+    figure('Name', 'LAB 4 - dane', 'Color', 'w', ...
+        'Position', [60 70 1250 650]);
+    layout = tiledlayout(2, 2, 'TileSpacing', 'compact', ...
+        'Padding', 'compact');
+    ax = nexttile(layout);
+    % plot / stairs / scatter ...
+    xlabel('t [s]'); ylabel('y'); style_axes(ax);
+
+    function style_axes(ax)
+        set(ax, 'Color', 'w', 'XColor', 'k', 'YColor', 'k', ...
+            'GridColor', [0.6 0.6 0.6], 'FontSize', 11, 'Box', 'on');
+        ax.Title.Color = 'k';
+        ax.XLabel.Color = 'k';
+        ax.YLabel.Color = 'k';
+        grid(ax, 'on');
+    end
+
+    function style_legend(lgd)
+        set(lgd, 'Color', 'w', 'TextColor', 'k', ...
+            'EdgeColor', [0.7 0.7 0.7]);
+    end
+
+Ustalenia wizualne:
+- Pomiary jako punkty w regresji statycznej, jako czarna linia w gęstych
+  przebiegach czasowych. Wejście schodkowe rysuj stairs(), jeśli to ZOH.
+- GP: gruba niebieska średnia (np. [0.06 0.31 0.77]); pasmo jasnoniebieskie
+  ([0.67 0.81 1]), fill z przezroczystością i bez krawędzi. Rysuj pasmo
+  przed liniami, aby nie zasłaniać danych.
+- Referencja (jeżeli znana) czarna przerywana; nie ucz modelu na referencji
+  zamiast na zaszumionych danych. W LAB 3 pomiary czerwone.
+- LAB 4: ARX czerwonopomarańczowa linia przerywana, GP niebieska,
+  pomiary czarne, punkty poza pasmem GP fioletowe. Legendę buduj z
+  uchwytów obiektów, a nie przypadkowej kolejności rysowania.
+- Dla wielu wariantów tiledlayout: 2x2 dla czterech, 2x3 dla pięciu,
+  2x1 dla one-step i rollout. Duże, ale czytelne figury. Można dać wspólną
+  legendę pod kafelkami. Nie obcinaj tytułów ani osi.
+- Train/test wyraźnie rozdziel: niebieskie/czerwone dane, pionowa linia
+  graniczna gdy dzielimy oś x/czas, odpowiednie etykiety. Przy różnych
+  eksperymentach uczącym i testowym (LAB 4) osobne kafelki są logiczne.
+- W porównaniach modeli warto zachować wspólną skalę osi y, jeśli ma to
+  sens. Gdy skale są różne, zwróć uwagę na odczyt wartości, nie tylko kształt.
+- Heatmapy: imagesc(x, x, C); axis xy image; colormap(ax, parula); colorbar.
+  Zadbaj o widoczną skalę kolorów w ciemnym motywie. W aktualnym LAB 3
+  każda mapa ma własną skalę. Do porównań amplitudy można dodać wspólne
+  clim, lecz nie zmieniaj skali bez wyjaśnienia.
+- Metryki wypisuj fprintf w Command Window w sekcjach ===== ... =====.
+  Tabela z wyrównanymi kolumnami, MSE/parametry zwykle %.6f, procenty %.2f.
+  Wykres słupkowy porównujący MSE lub pokrycie pomaga w wnioskach.
+- Nie dodawaj zapisywania plików, eksportu dziesiątek PNG/CSV czy raportu,
+  jeżeli użytkownik tego nie chce i instrukcja nie wymaga. Wczesny LAB 1
+  miał eksport, później preferowano prostą prezentację w MATLAB-ie.
+
+2.3 Pakowanie i weryfikacja
+- Użytkownik często chce gotową „paczkę” ZIP. Zwyczajowo zawiera .m,
+  .mlx (ten sam kod), oryginalny .mat, aktualną instrukcję PDF, README.txt.
+  Dla kilku zadań można zrobić osobne paczki lub jedną wspólną, bez
+  dublowania niepotrzebnych wielkich materiałów.
+- README: instrukcja rozpakowania/Current Folder, Run All, toolboxy,
+  opis sekcji, mapowanie punktów zadania na funkcje, decyzje autora,
+  wyniki kontrolne, ograniczenia i co wymaga sprawdzenia.
+- .m jest podstawowym źródłem kodu. .mlx to prawdziwy format Live Script,
+  nie przemianowany plik .m. Dotychczas tworzono .mlx na podstawie
+  struktury ZIP/XML istniejącego Live Scriptu. Jeżeli nie da się rzetelnie
+  utworzyć .mlx, dostarcz .m i powiedz o tym. Sprawdź zgodność kodu obu.
+- Sprawdź archiwum, nazwy plików, czy load() znajdzie dane w tym samym
+  folderze, czy nie ma przypadkowych ścieżek lokalnych. Testuj zip.testzip().
+- Sprawdzaj obliczenia niezależnie (np. scipy.io.loadmat, numpy.linalg.lstsq,
+  scipy.linalg dla GP). Jeśli nie masz MATLAB-a, nie twierdź, że uruchomiłeś
+  MATLAB. Python nie jest gwarancją identycznej optymalizacji fitrgp.
+- Po uzyskaniu rzeczywistych screenshotów z MATLAB-a zastąp orientacyjne
+  wartości wynikami użytkownika, zachowując informację o ich źródle.
+- Linki sandbox dawaj tylko do faktycznie istniejących plików w danej
+  sesji. Nie obiecuj pracy w tle, wykonaj ją w bieżącym zadaniu.
+
+=======================================================================
+3. LAB 1 — MNK I WAŻONA METODA NAJMNIEJSZYCH KWADRATÓW (WMNK)
+=======================================================================
+
+Status: zakończony, 10/10 według wcześniejszej rozmowy. Grupa 1b.
+Wiele wersji kodu powstawało iteracyjnie, dlatego jeśli wracamy do LAB 1,
+użytkownik powinien wskazać faktycznie oddaną wersję. Nie utożsamiaj
+wszystkich paczek z tym samym skryptem.
+
+Dane: MiI_P1_grupa_1b.mat, struktury Simulink u, y_cz1, y_cz2, td.
+Dwa czujniki, różna dokładność zależnie od zakresu sygnału.
+Wersja uporządkowana / bez prognozy:
+- I_Data: dane identyfikacyjne, V_Data: pełne dane weryfikacyjne.
+- Podział około 0–15 s identyfikacja, pełny zakres 0–30 s weryfikacja.
+- N = floor(length(time)/2)+1 w Setup().
+- Model y(k) = a*y(k-1) + b*u(k), zatem
+      H = [y(1:end-1), u(2:end)]; Y = y(2:end);
+- MNK: x = H\Y. WMNK: x = (H'*W*H)\(H'*W*Y).
+- Dla grupy 1b zakres dokładniejszy czujnika 1: [1,4], czujnika 2: [4,5].
+- Klasyfikacja dokładniejszych pomiarów: movmean(y,21), tolerancja 0.1.
+  Średnia ruchoma służy wyłącznie do maski wag, nie zastępuje danych
+  uczących ani nie filtruje pomiarów w regresji.
+- Wagi 10, 50, 100 dla dokładniejszych pomiarów; 1 dla reszty.
+- W strukturach czujników kolumna 1: pomiar, kolumna 2: waga.
+  W regresji wagi w(2:end) odpowiadają próbkom Y.
+- Weryfikacja modelu przez tf/lsim oraz korektę warunku początkowego
+  (w pliku BEZ_PROGNOZY_POPRAWIONY):
+      G = tf(b,[1 -a],sr,'Variable','z^-1');
+      Y_sim = lsim(G,u,time);
+      Y_sim = Y_sim(:) + (y(1)-b*u(1))*a.^(0:length(y)-1)';
+  Nie przenoś tej korekty bez zastanowienia na model z u(k-1).
+- Zgodność replikatywna: e_sim(2:N_est); predykatywna: e_sim(N_est+1:end);
+  całość: e_sim(2:end). Wersja ta sprawdza odpowiedź symulowaną, nie
+  sztucznie resetowany one-step na każdym kroku.
+- Metryki: mean(e), mean(e.^2) jako MSE, var(e,0) jako wariancja próbki.
+- Dodatkowy test: ile dokładniejszych próbek wystarczy bez wag. W wersji
+  BEZ_PROGNOZY_POPRAWIONY wybiera się równomiernie podzbiory spośród maski
+  w>1, sprawdza rząd H, porównuje MSE predykatywne z 1.05*MSE_MNK.
+  Wczesny KOMPLET miał inne kryterium: 5% i 80% z 25 losowań. To decyzje
+  eksperymentalne, nie uniwersalny wymóg. Sprawdź właściwą wersję.
+
+Pliki znalezione w poprzedniej rozmowie:
+- MiI_LAB1_grupa_1b_PACZKA.zip (wersja KOMPLET, .m/.mlx + MAT + PDF + README)
+- MiI_LAB1_grupa_1b_UPORZADKOWANY_PACZKA.zip (.m/.mlx + MAT)
+- MiI_LAB1_grupa_1b_BEZ_PROGNOZY_POPRAWIONY.m i .mlx
+- MiI_LAB1_grupa_1b_ORIGINALNA_STRUKTURA.m, inne robocze wersje.
+Nie mamy pewności, który konkretny plik użytkownik oddał. Nie wymyślaj
+wyników liczbowych LAB 1; w razie potrzeby otwórz właściwy kod i dane.
+
+=======================================================================
+4. LAB 2 — SEKWENCYJNA METODA NAJMNIEJSZYCH KWADRATÓW (SMNK)
+=======================================================================
+
+Status: zakończony, 10/10 według wcześniejszej rozmowy.
+Aktualny wzorzec: MiI_LAB2_OFICJALNE_SETUP_PACZKA.zip.
+Zawartość sprawdzona: MiI_LAB2_OFICJALNE_SETUP.m/.mlx, plik_z_danymi.mat,
+MiI_LAB_2_Zadania.pdf, README_START.txt.
+Nie mylić z wcześniejszą paczką CZESC1_GOTOWE i danymi od kolegów.
+
+4.1 Dane i model
+plik_z_danymi.mat: a0=10, b0=4, td=0.01 s, uu, yy, uue, yye (struktury
+Simulinka .time i .signals.values). Po 251 próbek. Dane clean i noisy.
+Pierwsza próbka yye(1)=1, yy(1)=0. Pozostaw oryginalne wartości, nawet
+jeśli odstający pomiar pogarsza estymację modelu noisy.
+Model ciągły G(s)=b0/(s+a0), dyskretyzacja wsteczna:
+    y(k)=a*y(k-1)+b*u(k)
+    a=1/(1+a0*td)=0.909090909...
+    b=b0*td/(1+a0*td)=0.036363636...
+Setup wyciąga Reference.x = [a;b]. Regresory H=[y(1:end-1),u(2:end)].
+
+MNK kontrolny (przeliczone ponownie z rzeczywistego MAT):
+                  a          b
+referencja        0.909091   0.036364
+clean MNK         0.909765   0.036248
+noisy MNK         0.931277   0.027591
+
+4.2 Trzy sposoby inicjalizacji SMNK
+Metoda 1: inicjalizacja z pierwszego dostępnego równania regresji (k=2),
+    alpha=1e4; beta=[1e-6;1e-6]; h1=H(1,:);
+    P1 = ((1/alpha)*eye(2)+h1'*h1)\eye(2);
+    x1 = P1*((1/alpha)*beta+h1'*Y(1));
+    X = sequential_mnk(H,Y,x1,P1,2);
+Interpretacja: początkowa wiedza o parametrach i jej niepewność plus
+pierwszy pomiar. Nie licz tego równania drugi raz w pętli.
+
+Metoda 2: z góry zadane x1 i P1 w chwili pierwszej próbki:
+    Config.x_initials = [0 0 0.8; 0 0 0.01];
+    Config.P_scales = [0.1 100 100];
+    P1 = Config.P_scales(i)*eye(2);
+    X = sequential_mnk(H,Y,x1,P1,1);
+Duże P1 oznacza mniej pewny prior i szybsze dostosowanie parametrów.
+
+Metoda 3: start z MNK obliczonego z pierwszych q próbek, potem SMNK.
+W RZECZYWISTYM OFICJALNE_SETUP Config.q_values = [5 20 50].
+To wartości robocze do potwierdzenia z prowadzącym. Nie [5 10 50].
+q próbek oznacza q-1 równań (pierwsza próbka to warunek początkowy):
+    Hq = H(1:q-1,:); Yq = Y(1:q-1); Wq = eye(q-1);
+    Pq = (Hq'*Wq*Hq)\eye(2);
+    xq = (Hq'*Wq*Hq)\(Hq'*Wq*Yq);
+    X = sequential_mnk(H,Y,xq,Pq,q);
+Sprawdzenie q>=3, q<=N, rank(Hq)>=2.
+
+Wspólna funkcja sequential_mnk(H,Y,x,P,start_sample):
+    N=length(Y)+1;
+    X=nan(2,N); X(:,start_sample)=x;
+    for k=start_sample+1:N
+        h=H(k-1,:);
+        K=(P*h')/(h*P*h'+1);
+        x=x+K*(Y(k-1)-h*x);
+        P=(eye(2)-K*h)*P;
+        X(:,k)=x;
+    end
+To zwykły RLS bez zapominania, waga każdego równania=1. K jest tu
+wektorem wzmocnienia algorytmu, nie wzmocnieniem statycznym obiektu.
+P to macierz związana z niepewnością parametrów / odwrotnością macierzy
+informacji. Przy metodzie 3 po przetworzeniu tych samych równań wynik
+powinien być taki sam niezależnie od q (różnice numeryczne możliwe).
+Metody 1/2 mają informację początkową, więc nie muszą idealnie równać się
+MNK przy skończonym N. RLS aktualizuje parametry kolejno, w odróżnieniu
+od jednorazowego warunkowania GP w LAB 3.
+
+4.3 Prezentacja
+Dane clean/noisy, trajektorie a(k), b(k) dla trzech metod, wartości
+referencyjne, porównanie końcowych estymat i metryk. Metryki w aktualnym
+kodzie liczone dla Y-H*x_final (residua regresji na danych), nie mylić
+z błędem rollout i z niezależnym testem. W LAB 2 nazwy pól:
+Models.MNK, Models.method1.X, Models.method2(i).X, Models.method3(i).X,
+każde z odpowiednimi metrics. Kod: MiI_LAB2_OFICJALNE_SETUP.m.
+
+=======================================================================
+5. LAB 3 — PROCESY GAUSSOWSKIE I (INTERPOLACJA I EKSTRAPOLACJA)
+=======================================================================
+
+Status: oba zadania wykonane, użytkownik uruchomił w MATLAB-ie i analizował
+wyniki oraz teorię. Ocena prowadzącego niepotwierdzona.
+
+UWAGA NA WERSJE MATERIAŁÓW: wcześniejszy LAB 3 ze starego dysku kolegi
+dotyczył sieci neuronowej i modelu silnika DC (ModelSilnika_MiI2012.mdl).
+To NIE jest aktualne zadanie. Oficjalna instrukcja z 28.11.2026 to
+MiI_Lab_3_GP_I.pdf, procesy Gaussowskie. Jest w obu aktualnych paczkach:
+    MiI_LAB3_ZADANIE1_CZYTELNE_PACZKA.zip
+    MiI_LAB3_ZADANIE2_PACZKA.zip
+Starszy plik MiI_LAB3_instrukcja.pdf / PACZKA_STARTOWA może dotyczyć
+nieaktualnych materiałów. Sprawdź aktualny PDF, nie nazwę pliku.
+
+5.1 Zadanie 1 — GP ręcznie (interpolacja)
+Dane z rzeczywistego MAT (wartości przybliżone):
+    X = [1.5601864; 3.74540119; 5.98658484; 7.31993942; 9.50714306]
+    f = [4.86004578; 3.48489607; 5.95838339; 7.62813302; 8.81460642]
+    mean(f)=6.149212938...
+Oryginalny plik dane_zadanie_1.mat. Test 300 punktów x od 0 do 10.
+Referencja f_true(x)=4+sin(x)+0.05*x.^2. GP jej nie zna przy uczeniu.
+
+Aktualny plik MiI_LAB3_ZADANIE1_GP_CZYTELNE.m/.mlx (lepsza prezentacja).
+Setup():
+    Config.sigma_f = 1; Config.ell = 1;
+    Config.noise_values = [0 0.5];
+    Config.mean_values = [0 mean(Data.f)];
+    Config.kernel_cases = [0.5 1; 1 1; 2 1; 1 0.5; 1 2];
+    Config.kernel_noise = 0.5;
+    Config.kernel_mean = mean(Data.f);
+    Config.sample_case = 2;
+    Config.sample_count = 100;
+    Config.random_seed = 7;
+model_estimation: dwie pętle po sigma_n i mean_prior dla 4 przypadków;
+pętla po kernel_cases dla 5 przypadków. Models.initial(index).GP oraz
+Models.kernel(i).GP, obok ich ustawienia. Potem losowanie 100 realizacji.
+
+Właściwy fragment gp_posterior (sprawdzony w pliku):
+    K_train = rbf_kernel(Data.X,Data.X,sigma_f,ell);
+    K_cross = rbf_kernel(Data.x_test,Data.X,sigma_f,ell);
+    K_test = rbf_kernel(Data.x_test,Data.x_test,sigma_f,ell);
+    A = K_train + sigma_n^2*eye(length(Data.X));
+    GP.post_mean = mean_prior + K_cross*(A\(Data.f-mean_prior));
+    GP.post_cov = K_test - K_cross*(A\K_cross');
+    GP.post_cov = (GP.post_cov+GP.post_cov')/2;
+    GP.post_sd = sqrt(max(diag(GP.post_cov),0));
+    GP.K_train = K_train;
+    GP.K_cross = K_cross;
+    GP.prior_cov = K_test;
+Jądro:
+    distances = X1(:) - X2(:)';
+    K = sigma_f^2 * exp(-(distances.^2)/(2*ell^2));
+Wymiary: K_train 5x5, K_cross 300x5, K_test 300x300, A 5x5,
+post_mean 300x1, post_cov 300x300, post_sd 300x1.
+
+Losowanie:
+    rng(Config.random_seed);
+    GP = Models.kernel(Config.sample_case).GP;
+    Sigma_sample = GP.post_cov+1e-9*eye(length(Data.x_test));
+    Models.samples = mvnrnd(GP.post_mean',Sigma_sample,Config.sample_count);
+Wynik 100x300 (każdy wiersz to jedna realizacja). Jitter to drobna
+poprawka numeryczna przy losowaniu, nie dodany fizyczny szum pomiarowy.
+Rysujemy 100 przebiegów oraz 12 wybranych obok dla czytelności.
+Nie obliczamy średniej GP z 100 realizacji, jest obliczona wcześniej.
+
+Wyniki MATLAB z przesłanych screenów (MSE wobec f_true):
+    sigma_n   mean      MSE
+    0.00      0.000     0.640620
+    0.00      6.149     0.287098
+    0.50      0.000     2.087656
+    0.50      6.149     0.294923
+    sigma_f   ell       MSE
+    0.50      1.00      0.754001
+    1.00      1.00      0.294923
+    2.00      1.00      0.265337
+    1.00      0.50      1.068508
+    1.00      2.00      0.231183
+Najlepszy z pięciu badanych wariantów jądra: sigma_f=1, ell=2. Nie jest
+obiektywnie optymalny dla wszystkich GP. Średnia a priori 6.149 lepsza
+od zera w tym przykładzie. Małe ell powoduje lokalny wpływ pomiarów i
+powrót do prioru pomiędzy nimi. Przy szumie >0 nie musimy trafić w punkty.
+
+Wykresy z present_results: show_measurements, show_initial_variants,
+show_kernel_variants, show_covariances (osobne mapy prior/post po 5
+wariantów), show_samples, show_tables. Zwykła krzywa GP i pasmo ±2SD.
+Uwaga: w LAB 3 zad. 1 post_sd dotyczy ukrytej funkcji f (bez nowego
+szumu pomiarowego); to NIE to samo co SD nowego pomiaru z predict() w LAB 4.
+
+5.2 Najważniejsza teoria GP, którą użytkownik już przepracował
+- GP nie jest trzecią funkcją obok jądra i dwóch wzorów. GP jest rozkładem
+  nad funkcjami; dla dowolnego skończonego zbioru wejść wartości funkcji
+  mają wspólny wielowymiarowy rozkład normalny. Średnia i jądro definiują
+  prior: f ~ GP(m,k). Funkcja nie musi mieć kształtu dzwonu Gaussa.
+- Jądro k(x,x') określa ZAŁOŻONĄ kowariancję latentnych wartości f(x),
+  f(x'), a nie empiryczną korelację pięciu pomiarów. RBF:
+      k(x,x') = sigma_f^2 * exp(-||x-x'||^2/(2*ell^2)).
+  W 1D różnica skalarna; w wielowymiarowym LAB 4 kwadrat normy wektora.
+- sigma_f^2 to wariancja prioru w jednym punkcie; sigma_f jest jej
+  pierwiastkiem (SD). Dopuszcza duże/małe amplitudy odchyleń od średniej.
+  Nie jest bezpośrednio empiryczną wariancją f z dostępnych próbek.
+- ell to skala długości, nie sama odległość i nie współczynnik korelacji.
+  Z odległością określa zanikanie korelacji; przy d=ell korelacja ~0.607.
+  Małe ell: korelacja szybko zanika, krótkie skale zmian, lokalna predykcja.
+  Duże ell: wpływ pomiaru sięga dalej, łagodniejsze zmiany. Przy ustalonym
+  sigma_f, skala typowej pochodnej RBF zależy także od ell.
+- rho = k/(sigma_f^2) dla RBF z jednakową wariancją. Korelacja zależy od
+  odległości i ell; sigma_f skaluje kowariancję, NIE samą korelację.
+  Ogólnie cov(X,Y)=rho*sigma_X*sigma_Y.
+- Wariancja = E[(X-E[X])^2]; SD=sqrt(wariancji). Większa wariancja to
+  większy dopuszczalny rozrzut, nie gwarancja szybszej zmiany funkcji.
+- sigma_n to SD szumu pomiarowego. Do K_train dodajemy sigma_n^2*I,
+  nie dodajemy sztucznych wartości do pomiarów. Model y=f(x)+epsilon,
+  epsilon~N(0,sigma_n^2), niezależny. Przy sigma_n=0 oraz odpowiednio
+  odwracalnym K model interpoluje pomiary. Przy sigma_n>0 może wygładzać.
+- mean_prior=0 albo mean(f) w zad. 1 to poziom odniesienia, nie przewidywana
+  wartość każdego nowego punktu. Drugi wariant to prior dobrany z danych,
+  więc nie nazywaj go niezależną wiedzą o obiekcie. Dla RBF daleko od
+  pomiarów predykcja wraca do prioru. Średnia może też być funkcją m(x).
+- mu w f-mu: wektor średniej prior w punktach treningowych. mu_*:
+  średnia prior w punktach predykcji. Dla stałego m mają tę samą wartość
+  elementów, ale inne rozmiary. f-mu to odchylenia ZNANYCH pomiarów,
+  nie odejmujemy średniej od nieznanej wartości w nowym punkcie.
+- Wzory posterioru:
+      A = K(X,X)+sigma_n^2 I
+      mu_post = mu_* + K(x_*,X) A^(-1) (f-mu)
+      Sigma_post = K(x_*,x_*) - K(x_*,X) A^(-1) K(X,x_*)
+  Użycie operatora \ zamiast jawnego inv w kodzie.
+  K(X,X): zależności między wszystkimi treningowymi wartościami funkcji;
+  K(x_*,X): nowy punkt / wszystkie testowe względem treningowych;
+  K(x_*,x_*): prior covariance między wszystkimi testowymi punktami.
+  A^(-1) uwzględnia redundancję informacji i szum, a nie tylko odległość.
+  mu_post to wartość oczekiwana warunkowa, optymalna w sensie MSE według
+  modelu. Nie musi równać się rzeczywistej funkcji.
+- A priori i a posteriori to przed i po warunkowaniu na pomiarach. NIE
+  dwie iteracje GP. Przy danych hiperparametrach wystarczy jedno
+  obliczenie. Posterior można użyć jako kolejnego prioru, gdy dostaniemy
+  NOWE dane, przenosząc średnią i kowariancję; nie licz tych samych danych
+  ponownie. Optymalizacja hiperparametrów fitrgp może być iteracyjna,
+  ale to oddzielny etap, nie iteracja wzorów posterioru.
+- K_test to macierz prioru; GP.post_cov to posterior wyliczony z prioru
+  minus składnik redukcji niepewności. Przy ustalonych hiperparametrach
+  posterior covariance zależy od lokalizacji pomiarów i ich szumu,
+  nie od konkretnych zmierzonych wartości f (te wpływają na średnią).
+  Gdy parametry estymujemy z danych, występuje zależność pośrednia.
+- Przekątna post_cov: wariancja w każdym x. Poza przekątną: kowariancje
+  między nieznanymi wartościami; mogą być ujemne po warunkowaniu.
+  Nie mów, że każda kowariancja poza przekątną musi zmaleć. Redukcja
+  macierzy jest dodatnio półokreślona, a wariancje na przekątnej nie rosną.
+- SD=sqrt(diag(post_cov)), pasmo mu_post±2SD. Np. średnia 4, SD=0.5 =>
+  przedział [3,5]. To ok. 95.45% punktowego rozkładu normalnego przy
+  poprawnych założeniach. Nie jest gwarancją objęcia 95% całych funkcji.
+- Heatmapy imagesc: osie to położenia dwóch punktów x_i,x_j, nie x i f(x).
+  Kolor to kowariancja. Przy prior RBF regularna przekątna: sigma_f^2;
+  jej szerokość zależy od ell. Przy posterior spadek wariancji w pobliżu
+  pomiarów, plamy między nimi. Ujemne wartości poza przekątną są możliwe.
+  Czytaj colorbar, bo różne skale mogą mylić.
+- 100 szarych funkcji to losowania z N(mu_post,Sigma_post), nie wkład
+  do obliczeń średniej. Empiryczna średnia losowań zbiega do teoretycznej
+  przy dużej liczbie losowań. Pełna kowariancja zapewnia spójne przebiegi,
+  nie niezależne losowania każdego punktu. Dla szumu 0 przebiegi przechodzą
+  przez pomiary (na siatce z odpowiednimi punktami); przy szumie nie muszą.
+
+Przy tłumaczeniu konkretnej macierzy użytkownikowi dobry przykład:
+X=[1;3;5], x_*=2. K_train opisuje 9 par znanych punktów, K_cross opisuje
+3 pary nowy–znany. X1(:)-X2(:)' tworzy macierz wszystkich różnic przez
+implicit expansion; .^2 podnosi elementy do kwadratu, nie całą macierz.
+
+5.3 Zadanie 2 — ekstrapolacja MNK kontra GP
+Aktualny plik MiI_LAB3_ZADANIE2_GP.m/.mlx w PACZKA.
+Dane dane_zadanie_2.mat: x, y (zaszumione), y_true (referencja), 101 próbek.
+x=0:0.2:20, trening pierwszych 50 (0..9.8), test 51 (10..20), granica 9.9.
+Nie używamy y_true ani testu przy uczeniu. MSE obu zakresów liczone
+względem y_true, zgodnie z decyzją w tym ćwiczeniu.
+
+MNK: Config.basis_degrees=[1 2]; w model_estimation:
+    H_train = regression_creator(Data.x_train,degree);
+    H_all = regression_creator(Data.x,degree);
+    b = H_train\Data.y_train;
+    y_pred = H_all*b;
+RZECZYWISTA funkcja:
+    H = ones(length(x),degree+1);
+    for i=1:degree
+        H(:,i+1)=x.^i;
+    end
+Stopień 1: phi=[1,x]; stopień 2: [1,x,x^2]. To wybrane modele porównawcze,
+nie jedyne dopuszczalne funkcje bazowe. Użytkownik słusznie zauważył, że
+w danych widać trend i oscylacje, więc wielomian nie odtworzy sinusa.
+Liniowy może dobrze ekstrapolować trend, kwadratowy może dopasować
+lokalne zakrzywienia i pogorszyć ekstrapolację. Gdy znana częstotliwość,
+możliwe inne bazy [1,x,sin(omega*x),cos(omega*x)] — nie dodawać automatycznie
+ani nie zakładać znajomości wzoru referencyjnego. Nie mylić baz z jądrami GP.
+
+GP: trzy własne jądra, każde przekazane jako uchwyt do fitrgp.
+WAŻNA KOREKTA wcześniejszych uproszczeń: w RZECZYWISTYM LAB 3 zad. 2
+RBF także jest funkcją użytkownika @rbf_kernel, a nie wbudowanym stringiem
+'squaredexponential' (ten ostatni jest używany w LAB 4).
+    theta0=log(Config.kernel_initial(1:param_count));
+    GP=fitrgp(Data.x_train,Data.y_train, ...
+        'BasisFunction','none','KernelFunction',kernel, ...
+        'KernelParameters',theta0,'FitMethod','exact', ...
+        'PredictMethod','exact','Standardize',false);
+    [y_pred,y_sd,y_int]=predict(GP,Data.x);
+    kernel_params=exp(GP.KernelInformation.KernelParameters);
+    sigma_n=GP.Sigma;
+Config.kernel_initial=ones(4,1); log(1)=0, start parametrów dodatnich=1.
+Własne jądra mają nieograniczoną theta, dlatego exp() w funkcji jądra.
+    RBF: ell=exp(theta(1)); sigma_f=exp(theta(2));
+         K=sigma_f^2*exp(-(A(:,1)-B(:,1)').^2/(2*ell^2));
+    linear: theta1=exp(theta(1)); theta2=exp(theta(2));
+            K=theta1^2*(A*B')+theta2^2;
+    combined: rbf_kernel(A,B,theta(1:2))+linear_kernel(A,B,theta(3:4));
+Kolejność rzeczywistych parametrów w wektorze RBF: [ell,sigma_f].
+Własne liniowe jądro zawiera również składnik stały (losowy intercept).
+Liniowe jądro odpowiada globalnej strukturze liniowej, RBF lokalnym
+zmianom; suma może zachować trend i lokalne odchylenia. Samo jądro RBF
+nie przedłuża okresowości poza treningiem. BasisFunction='none' oznacza
+zerową funkcję średniej. BasisFunction='linear' NIE jest liniowym jądrem.
+fitrgp uczy model na danych, szacuje hiperparametry przez maksymalizację
+wiarygodności brzegowej (nie przez minimalizację testowego MSE).
+Parametry startowe nie są wartościami końcowymi. predict oblicza średnią,
+SD predykcji nowego pomiaru i przedział; samo predict nie oblicza MSE.
+
+Wyniki MATLAB z przesłanych screenów:
+    Model                 MSE_trening   MSE_test
+    MNK - stopien 1       0.127049      0.398159
+    MNK - stopien 2       0.107041      2.706732
+    GP - RBF              0.003913     62.078772
+    GP - liniowe          0.128207      0.304742
+    GP - RBF + liniowe    0.005405      0.324259
+Parametry odczytane w przybliżeniu:
+    RBF       [1.939, 2.624], sigma_n=0.2881
+    liniowe   [0.5144, 0.0069392], sigma_n=0.4516
+    combined  [0.9959, 0.4245, 0.5128, 0.001373], sigma_n~0.2969
+Najlepszy test: GP liniowe. Mieszane ma dużo niższy MSE treningu i niemal
+równie dobry test. RBF ma bardzo dobry trening, fatalną ekstrapolację,
+bo jego predykcja odchodzi w kierunku zera daleko od danych; nie nazywaj
+tego automatycznie awarią fitrgp ani nie twierdź, że dowodzi klasycznego
+overfittingu. To przede wszystkim ograniczenie założonego jądra/prioru.
+MNK kwadratowy: mniejszy błąd na treningu nie gwarantuje lepszego testu.
+Wykresy: dane, oba MNK, trzy GP z 95% pasmem predykcji, porównanie modeli,
+błędy; show_boundary() zaznacza podział. Tabela show_tables().
+
+=======================================================================
+6. LAB 4 / T4 — PROCESY GAUSSOWSKIE II, MODELOWANIE DYNAMIKI
+=======================================================================
+
+AKTUALNY STAN NA KONIEC ROZMOWY (05.12.2026):
+Użytkownik otrzymał paczkę, uruchomił kod w MATLAB-ie i przesłał wyniki
+04.12.2026. Wyniki liczbowe zgodne z wcześniejszym niezależnym obliczeniem.
+Kolejny krok: zrozumienie szczegółów kodu, weryfikacja dwóch obowiązkowych
+wykresów predykcji i rollout, a następnie ewentualny kolejny lab.
+Nie ma potrzeby od nowa generować LAB 4, chyba że użytkownik poprosi.
+
+Oficjalna instrukcja: MiI_GP_II.pdf (4 strony), zajęcia T4, tytuł
+„Procesy Gaussowskie – modelowanie systemów dynamicznych”, Politechnika
+Gdańska, dr inż. Bartosz Puchalski, mgr inż. Jakub Buler.
+To aktualne zadanie; STARY LAB 4 z dysku kolegi dotyczący układu rozmytego
+silnika i plików .fis NIE jest aktualną instrukcją.
+
+Pliki paczki (rzeczywiście sprawdzone):
+    MiI_LAB4_GP_NARX_PACZKA.zip
+    MiI_LAB4_GP_NARX.m
+    MiI_LAB4_GP_NARX.mlx
+    dane_gp.mat
+    MiI_GP_II.pdf
+    README.txt (w ZIP)
+ZIP ma 5 plików. W tym czacie wszystkie były dostępne i archiwum poprawne.
+W kolejnym czacie poproś o aktualną paczkę, jeżeli nie jest załączona i
+jest potrzebna. Wymagany Statistics and Machine Learning Toolbox.
+
+6.1 Wymagania instrukcji i ich odpowiedniki w kodzie
+Instrukcja ma 7 punktów opisujących jedno główne zadanie:
+1. Identyfikacja dynamiki ARX/MNK i GP-NARX; porównanie trybów testu i
+   wiarygodności niepewności GP.
+2. Dane uczące i testowe od prowadzącego.
+3. Wczytanie i utworzenie regresorów: Setup(), regression_creator().
+4. ARX-MNK: estymata theta=[a;b], residua, sigma_e, T i K ciągłego
+   obiektu. W model_estimation().
+5. GP-NARX: fitrgp bez funkcji bazowych, jądro RBF, wyznaczenie ell,
+   sigma_f, sigma_n, porównanie sigma_n z sigma_e. model_estimation().
+6. Test jednokrokowy: ARX i GP, GP zwraca mu i SD, wykres wspólny z
+   pomiarami, predykcjami obu modeli i pasmem mu±2SD. model_testing(),
+   show_predictions() (pierwszy kafelek).
+7. Rollout: pętla for dla obu modeli; GP zapisuje mu i SD w każdym
+   kroku; wykres jak w 6; MSE obu modeli w obu trybach, bez k=1;
+   pokrycie pasma GP w obu trybach. model_testing(), band_coverage(),
+   show_predictions() (drugi kafelek), show_metrics(), present_results().
+
+6.2 Dane
+MAT: Tp=1.0 s, u_ucz,y_ucz,u_test,y_test (po 500 próbek każda).
+Czas 0..499 s. Dwa osobne eksperymenty, a nie podział jednego wektora.
+Wejścia schodkowe, w treningu około [-1,1], w teście ostatnie ~100 s
+występują wartości do około +/-1.9. Oznacza to wyjście poza część
+obszaru uczącego. Regresory testowe również mogą wykraczać poza obszar
+uczący. Nie traktuj czasu jako regresora GP w tym zadaniu.
+
+6.3 Regresory i ARX
+W LAB 4 model ciągły ma postać G(s)=K/(T*s+1). ZOH, nie dyskretyzacja
+wsteczna z LAB 2. Stąd:
+    y(k)=a*y(k-1)+b*u(k-1)+e(k)
+    a=exp(-Tp/T), b=K*(1-a)
+    T=-Tp/log(a), K=b/(1-a)
+Obiekt stabilny o dodatnim T wymaga 0<a<1 w tym modelu. Jeśli inne
+wyniki w nowym zadaniu, sprawdź warunek, nie licz bezrefleksyjnie T.
+
+Rzeczywista funkcja regression_creator(y,u):
+    X = [y(1:end-1), u(1:end-1)];
+    Y = y(2:end);
+Każdy wiersz X ma poprzednie wyjście i wejście, odpowiada następnemu
+wyjściu Y. X 499x2, Y 499x1. GP ma dwa wejścia (regresory), a nie jedno.
+    theta = X\Y;
+    a = theta(1); b = theta(2);
+    residuals = Y-X*theta;
+    Nr = size(X,1); p = size(X,2);
+    sigma_e = sqrt(sum(residuals.^2)/(Nr-p));
+    T = -Data.Tp/log(a);
+    K = b/(1-a);
+Nr=499, p=2, mianownik 497. sigma_e to estymata SD reszt ARX przy
+założeniach modelu, nie std(y), nie MSE i nie zwykłe var(residuals).
+Wyniki zapisane w Models.ARX.theta/a/b/residuals/sigma_e/T/K.
+
+6.4 GP-NARX — właściwy zapis z aktualnego skryptu
+    gp = fitrgp(X,Y, ...
+        'BasisFunction','none', ...
+        'KernelFunction','squaredexponential', ...
+        'KernelParameters',Config.kernel_initial, ...
+        'Sigma',Config.sigma_n_initial, ...
+        'FitMethod','exact', ...
+        'PredictMethod','exact', ...
+        'Standardize',false);
+    kernel_params = gp.KernelInformation.KernelParameters;
+    Models.GP.model = gp;
+    Models.GP.ell = kernel_params(1);
+    Models.GP.sigma_f = kernel_params(2);
+    Models.GP.sigma_n = gp.Sigma;
+Setup: Config.kernel_initial=[1;1]; Config.sigma_n_initial=0.1;
+Config.band_factor=2. To wartości początkowe, nie zamrożone.
+Wbudowane squaredexponential ma wspólną skalę ell dla obu regresorów,
+parametry [ell; sigma_f]. Tutaj NIE stosujemy exp() do odczytu parametrów
+(jak w LAB 3, gdzie były własne jądra z parametryzacją logarytmiczną).
+
+RBF dla dwóch regresorów x=[y(k-1),u(k-1)]:
+    k(x,x')=sigma_f^2 * exp(-((y-y')^2+(u-u')^2)/(2*ell^2))
+Znaczenie: porównujemy całe pary wejście–wyjście, a nie sam czas ani
+samą amplitudę wejścia. Model uczy się nieznanej funkcji przejścia
+    y(k)=f([y(k-1),u(k-1)])+epsilon(k).
+NARX oznacza nonlinear autoregressive with exogenous input; ARX jest
+modelem liniowym tej samej zależności. GP-NARX nie narzuca liniowego
+wzoru f, ale na danych pochodzących z liniowego obiektu może wyuczyć
+się w przybliżeniu liniowej zależności. Bez funkcji bazowych prior mean=0.
+
+6.5 Predykcja jednokrokowa (one-step ahead)
+Punkt 6 instrukcji, w model_testing:
+    [Xtest,Ytest] = regression_creator(Data.y_test,Data.u_test);
+    y_arx_one = Xtest*Models.ARX.theta;
+    [mu_one,sd_one] = predict(Models.GP.model,Xtest);
+Każda predykcja y(k) korzysta z RZECZYWISTEGO y(k-1) i u(k-1).
+Nie uczymy GP ponownie na Xtest, jedynie przewidujemy. Wyniki po 499
+wartości (k=2..500), porównanie z Ytest=Data.y_test(2:end).
+GP zwraca średnią i SD NOWEGO POMIARU:
+    mu(x*)=k_*'*(K+sigma_n^2*I)^(-1)*Y
+    var_y(x*)=k(x*,x*)-k_*'*(K+sigma_n^2*I)^(-1)*k_*+sigma_n^2
+W odróżnieniu od latentnego f w LAB 3 zad. 1 występuje końcowe +sigma_n^2.
+Nie dodawaj tego drugi raz do SD zwróconego przez predict().
+
+6.6 Symulacja (rollout)
+Punkt 7: nie znamy kolejnych rzeczywistych wyjść; znane jest całe u i
+jedynie rzeczywisty początkowy y(1). Wyuczone parametry są stałe.
+    N=length(Data.y_test);
+    y_arx_roll=zeros(N,1); mu_roll=zeros(N,1); sd_roll=nan(N,1);
+    y_arx_roll(1)=Data.y_test(1); mu_roll(1)=Data.y_test(1);
+    for k=2:N
+        y_arx_roll(k)=a*y_arx_roll(k-1)+b*Data.u_test(k-1);
+        x_new=[mu_roll(k-1),Data.u_test(k-1)];
+        [mu_roll(k),sd_roll(k)]=predict(gp,x_new);
+    end
+Dla ARX i GP osobne własne poprzednie predykcje, nie poprzednia wartość
+one-step. To iteracyjne symulowanie układu w czasie, NIE ponowne
+uczenie modelu GP ani podstawianie posterioru jako nowego prioru.
+Różnica w intuicji: one-step co próbkę dostaje aktualny pomiar i nie
+niesie poprzedniego błędu predykcji tak jak rollout. W rollout błędy
+mogą się kumulować (przy stabilnej dynamice część z nich zanika).
+W GP rollout wstawiamy tylko punktową średnią wcześniejszego wyjścia;
+nie propagujemy rozkładu ani kowariancji wcześniejszych predykcji.
+SD w każdym kroku jest lokalnym SD nowego pomiaru dla ustalonego
+regresora, nie kompletnym wielokrokowym przedziałem predykcji.
+Nie nazywaj pasma rollout pełną niepewnością całej symulacji.
+Instrukcja wprost wymaga tej prostej pętli; nie „poprawiaj” podstawowej
+wersji o Monte Carlo, chyba że użytkownik chce dodatkowego rozszerzenia.
+
+6.7 Metryki i pokrycie
+    Results.one.y_ARX, .mu, .sd
+    Results.roll.y_ARX, .mu, .sd
+    Results.one.MSE_ARX = mean((Ytest-y_arx_one).^2);
+    Results.one.MSE_GP = mean((Ytest-mu_one).^2);
+    Results.roll.MSE_ARX = mean((Ytest-y_arx_roll(2:end)).^2);
+    Results.roll.MSE_GP = mean((Ytest-mu_roll(2:end)).^2);
+    inside = abs(y-mu) <= Config.band_factor*sd;
+    coverage = 100*mean(inside);
+W obu trybach mianownik 499, k=1 pomijamy (warunek początkowy). W one-step
+już mamy 499 elementów, w rollout najpierw 500, odcinamy pierwszy.
+MSE tu względem POMIARÓW testowych (nie znamy czystego y_true jak w LAB 3).
+Pokrycie: ile rzeczywistych próbek wpadło w przedział mu±2SD. Dla
+idealnie skalibrowanego normalnego rozkładu punktowego oczekiwanie ok.
+95.45%, ale skończona i zależna czasowo próbka nie musi dawać tej liczby.
+
+6.8 Rzeczywiste wyniki użytkownika z MATLAB-a, 04.12.2026
+To ważniejsze źródło niż wcześniejsze orientacyjne wyniki Python.
+    Tp = 1.0000 s
+    N_ucz = 500, N_test = 500
+    ARX:
+      a       = 0.819487
+      b       = 0.367161
+      T       = 5.023190 s
+      K       = 2.033985
+      sigma_e = 0.068465
+    GP-NARX RBF:
+      ell     = 65.167656
+      sigma_f = 29.211343
+      sigma_n = 0.068579
+      sigma_n-sigma_e = 0.000114
+    Tryb                  MSE ARX    MSE GP     Pokrycie GP
+    Jednokrokowa          0.004687   0.004679   95.79%
+    Symulacja (rollout)   0.015176   0.015207   73.95%
+Pokrycia odpowiadają 478/499 i 369/499 próbek (zaokrąglenie).
+Różnica oszacowań szumu ok. 0.17% względem sigma_e.
+MSE rollout ok. 3.2 razy większe niż one-step dla obu modeli.
+GP i ARX niemal jednakowe; GP minimalnie lepszy w one-step, ARX
+minimalnie lepszy w rollout, ale nie ma podstaw do twierdzenia o dużej
+przewadze jednego modelu na podstawie tak małych różnic.
+
+Dlaczego duże ell i sigma_f? Zakres regresorów jest mały wobec ell,
+więc w tym obszarze funkcja GP może być bardzo gładka i w przybliżeniu
+liniowa. RBF z dużym ell nie staje się matematycznie jądrem liniowym.
+Duże sigma_f pozwala na większe amplitudy prioru i nie musi oznaczać
+wysokiej niepewności posterioru. Hyperparametry współzależą od siebie
+oraz od danych; nie interpretuj ell=65 jako 65 sekund — to skala w
+przestrzeni regresorów, nie czas. W bardzo odległych obszarach RBF
+może w końcu wrócić do zera. Nie twierdź, że optymalizator znalazł
+jedyny globalny optimum. Niezależna optymalizacja w Pythonie miała
+ostrzeżenie numeryczne, ale wynik użytkownika z fitrgp potwierdził
+metryki. Dokładne wartości mogą się zmienić z wersją MATLAB-a.
+
+Wnioski, które użytkownik powinien umieć wyjaśnić:
+- Obiekt w danych jest zgodny z inercją pierwszego rzędu, a ARX daje
+  T~5 s, K~2, stabilny dyskretny biegun a~0.8195.
+- GP-NARX potrafi modelować również nieliniowość, lecz dla tych danych
+  nie daje istotnej przewagi nad prostym modelem ARX.
+- Oba modele prawie tak samo oceniają SD szumu.
+- Rollout jest trudniejszy i ma większy MSE, ponieważ w modelu krążą
+  własne predykcje, nie mierzone wyjście.
+- Pokrycie one-step 95.79% jest bliskie teoretycznemu 95.45%.
+  Rollout 73.95% jest znacznie niższe — proste pasmo warunkowe nie
+  uwzględnia propagacji niepewności regresora. Ekstrapolacja poza
+  obszarem uczenia także może pogarszać kalibrację; nie przesądzaj,
+  jaka część spadku pochodzi z każdego czynnika bez dodatkowego testu.
+
+6.9 Wykresy aktualnej paczki
+present_results wywołuje kolejno:
+    show_data(Data)          — 2x2, wejścia i wyjścia uczące/testowe.
+    show_residuals(Data,Models) — residua ARX i linie ±2sigma_e, zero.
+    show_predictions(Data,Config,Results) — 2x1 one-step i rollout,
+       obowiązkowe wykresy pomiarów, GP, ARX, pasma ±2SD oraz fioletowe
+       punkty poza pasmem. Tytuły z MSE i pokryciem.
+    show_metrics(Results)    — MSE obu modeli, pokrycie obu trybów,
+       linia odniesienia 100*erf(2/sqrt(2)) = 95.45%.
+    show_regressors(Data,Results) — dodatkowy scatter w przestrzeni
+       y(k-1), u(k-1). Niebieskie trening, czerwone kółka test one-step,
+       zielone plusy rollout GP. Pomaga ocenić ekstrapolację.
+W show_test(): valid=isfinite(Result.sd) pomija warunek początkowy
+w rollout. Pasmo tworzone z t_band, lower, upper przez fill; punkty
+outside = valid & abs(y-Result.mu)>Config.band_factor*Result.sd.
+
+Stan weryfikacji obrazów: użytkownik przesłał 04.12.2026 pięć screenshotów
+(image(20261204-201252).png do ...201331.png): Command Window, dane,
+residua ARX, słupki MSE/pokrycia, przestrzeń regresorów. Wyniki liczbowe
+spójne, wykresy poprawne wizualnie. Nie przesłał jeszcze właściwego
+wykresu predykcji jednokrokowej i symulacji (show_predictions). Kod ma
+funkcję i wywołanie, więc powinny się pojawić, ale nie potwierdziliśmy
+wizualnie ich działania w MATLAB-ie. To JEDYNA rzecz wskazana do
+sprawdzenia w ostatniej odpowiedzi; nie twierdź, że ich brakuje w kodzie.
+Reszty wyglądają na skupione wokół zera, większość w ±2sigma_e, ale sam
+wykres nie dowodzi białego szumu ani niezależności od regresorów.
+Opcjonalne testy autokorelacji nie są wymagane w tej instrukcji.
+
+=======================================================================
+7. CO DALEJ — LAB 5 I STARSZE MATERIAŁY
+=======================================================================
+
+Użytkownik wcześniej udostępnił duże archiwum materiałów kolegi
+(drive-download-20261108T073302Z-1-001.zip, ok. 170 MB), różne wykłady,
+archiwa mii.zip/mgr sem1.zip i startowe paczki LAB 3,4,5.
+Starsze tematy:
+- LAB 3: model neuronowy silnika DC, ModelSilnika_MiI2012.mdl.
+- LAB 4: modelowanie/sterowanie rozmyte, pliki .fis, M.mat, Wzad.mat.
+- LAB 5: modele grey-box/black-box, model roweru; istnieją pliki
+  MiI_LAB5_PACZKA_STARTOWA.zip i MiI_LAB5_przyklad_kolegi.m.
+Są wyłącznie materiałami historycznymi. Aktualne LAB 3 i LAB 4 zmieniły
+się na GP, więc NIE zakładaj, że oficjalny LAB 5 będzie zgodny z dawnym.
+Nie generuj finalnej paczki LAB 5 bez sprawdzenia najnowszej instrukcji
+oraz danych prowadzącego. Gdy je dostaniemy, sprawdź, czy stare pliki
+mogą pomóc, a jeśli są niezgodne — pomiń je.
+Użytkownik realizował osobno projekt CEM/NES, zadanie 15 (optymalizacja),
+ma m.in. paczki CEM_NES_PROJEKT_15_LEKKA/Pelna, prezentację i raport.
+To oddzielny projekt, nie łączyć automatycznie z MiI. Ten guide nie
+odtwarza szczegółów CEM/NES, bo nie jest to temat bieżącego laboratorium.
+
+=======================================================================
+8. CHECKLISTA DLA KOLEJNEGO ASYSTENTA
+=======================================================================
+
+Gdy użytkownik napisze „kolejne laby” lub podeśle instrukcję:
+[ ] Sprawdź najnowsze materiały prowadzącego (pełny PDF, MAT, inne pliki).
+[ ] Ustal numer i rzeczywistą tematykę; nie kopiuj starego LAB 5 w ciemno.
+[ ] Przejdź po wymaganiach punkt po punkcie, powiąż z algorytmem.
+[ ] Sprawdź zawartość .mat: nazwy, typy, rozmiary, próbkowanie,
+    orientacja wektorów, train/test, referencje. Zachowaj oryginał.
+[ ] Wypisz, czego brakuje, jeżeli czegoś faktycznie brakuje.
+[ ] Zaproponuj strukturę zgodną z sekcją 2 tego guide'a.
+[ ] Jeżeli użytkownik chce paczkę: przygotuj pełny kod .m z Setup na
+    końcu, plik .mlx jeśli możliwy, oryginalne dane, PDF i README.
+[ ] Weryfikuj numerycznie, nie deklaruj nieprzeprowadzonych testów MATLAB.
+[ ] Sprawdź wszystkie wymagane wykresy i metryki, jasną stylistykę,
+    prawidłowe legendy, podpisy, wymiary, brak wycieku danych testowych.
+[ ] Zweryfikuj ZIP i linki. Podaj znane ograniczenia i decyzje autora.
+[ ] Po uruchomieniu przez użytkownika porównaj rzeczywiste wartości z
+    obliczeniami i z wymaganiami, oddzielając problemy od oczekiwanych
+    właściwości modeli. Dopiero potem omawiaj kod krok po kroku.
+
+Gdy użytkownik pyta o pojęcie albo linijkę kodu:
+[ ] Odpowiedz bezpośrednio na konkretne pytanie.
+[ ] Jeżeli potrzebne, wskaż rzeczywisty fragment aktualnego pliku.
+[ ] Pokaż, jakie dane wchodzą, jaki wynik wychodzi, jego wymiary i sens.
+[ ] Powiąż z LAB 1/2/3/4 tylko gdy to pomaga (zwłaszcza RLS vs GP,
+    one-step vs rollout, kernel vs basis, latentne vs pomiarowe SD).
+[ ] Nie wymyślaj numerów punktów instrukcji, nie udawaj znajomości
+    nieprzesłanych fragmentów i nie potwierdzaj fałszywych wniosków.
+
+Gdy użytkownik zapyta „i co, gitarka jest?” po przesłaniu screenów:
+- Sprawdź liczby, zgodność rozmiarów i sens wykresów.
+- Powiedz wprost, co jest OK, co budzi wątpliwość i czy czegoś nie widać.
+- Zaznacz, że zgodność wyników nie gwarantuje oceny prowadzącego.
+- Nie generuj na nowo całej paczki bez potrzeby.
+
+=======================================================================
+9. INDEKS MATERIAŁÓW, ŹRÓDŁA I POZIOM PEWNOŚCI
+=======================================================================
+
+Najbardziej użyteczne pliki do przeniesienia do kolejnej rozmowy:
+  LAB 1: właściwa oddana wersja .m/.mlx + MiI_P1_grupa_1b.mat + PDF.
+         W razie potrzeby BEZ_PROGNOZY_POPRAWIONY jako wzór, ale potwierdź.
+  LAB 2: MiI_LAB2_OFICJALNE_SETUP_PACZKA.zip
+  LAB 3: MiI_LAB3_ZADANIE1_CZYTELNE_PACZKA.zip
+         MiI_LAB3_ZADANIE2_PACZKA.zip
+  LAB 4: MiI_LAB4_GP_NARX_PACZKA.zip
+  LAB 5: najnowsze oficjalne materiały, jeśli się pojawią.
+
+Do odtworzenia konwencji kodu najlepszy jest LAB 4 oraz LAB 3 CZYTELNE.
+Nie trzeba przenosić wszystkich starszych wersji ani całego 170 MB ZIP-a,
+chyba że kolejny problem rzeczywiście wymaga materiałów historycznych.
+
+Podstawa przygotowania guide'a:
+- przebieg rozmowy i screeny z wynikami użytkownika;
+- rzeczywisty kod MiI_LAB1_grupa_1b_BEZ_PROGNOZY_POPRAWIONY.m,
+  MiI_LAB2_OFICJALNE_SETUP.m, MiI_LAB3_ZADANIE1_GP_CZYTELNE.m,
+  MiI_LAB3_ZADANIE2_GP.m i MiI_LAB4_GP_NARX.m, sprawdzone w tej sesji;
+- zawartość wymienionych archiwów ZIP oraz README, sprawdzone zip.testzip;
+- rzeczywiste dane MAT z paczek (w szczególności wartości X i f dla
+  LAB 3 zad.1 oraz ponownie obliczony MNK dla LAB 2);
+- oficjalna instrukcja T4 MiI_GP_II.pdf, której treść była dostępna
+  w rozmowie; punkty 3–7 odpowiadają kodowi opisanemu powyżej;
+- wartości MSE i GP w LAB 3/4 pochodzą z przekazanych wcześniej wyników
+  użytkownika, nie z nowego uruchomienia MATLAB-a podczas tworzenia guide'a.
+
+Istotne korekty względem skrótowych wcześniejszych odpowiedzi:
+1) LAB 2 ma aktualne q_values=[5 20 50], nie [5 10 50]; q próbek to q-1
+   równań. Wartości q nie zostały potwierdzone jako oficjalne narzucone.
+2) LAB 3 zad. 2 rzeczywiście używa WŁASNEGO jądra RBF; wbudowane RBF
+   pojawia się w LAB 4. Nie pomyl logarytmicznej parametryzacji jąder.
+3) Dokładne położenia 5 próbek LAB 3 zapisano z MAT, nie z odczytu osi.
+4) Duże ell nie oznacza ściśle liniowej funkcji ani liczby sekund.
+5) Wariancja/SD posterioru nie są dokładnością rzeczywistej wartości
+   ani pewnym ograniczeniem maksymalnego błędu. Pasma są probabilistyczne.
+6) LAB 3 latentne SD vs LAB 4 pomiarowe SD; nie dodawaj szumu dwukrotnie.
+7) Niepewność rollout jest lokalna, a nie w pełni propagowana.
+
+Ograniczenia: nie ustalono ostatecznej oddanej wersji LAB 1, nie znamy
+ocen LAB 3/4, nie potwierdzono wizualnie dwóch przebiegów predykcji LAB 4,
+nie mamy aktualnej instrukcji LAB 5. Przewodnik nie jest kompletną kopią
+całej rozmowy i nie zawiera binarnych danych ani wszystkich plików.
+Nie traktuj dawnych orientacyjnych wyników i przykładów jako obowiązków
+prowadzącego. Jeśli pojawi się nowszy materiał, zaktualizuj ustalenia.
+
+KONIEC GUIDE'A
+=======================================================================
