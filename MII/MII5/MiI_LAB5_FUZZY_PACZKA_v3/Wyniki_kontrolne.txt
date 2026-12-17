@@ -1,0 +1,7 @@
+Niezalezna symulacja numeryczna Python/RK4, nie wynik Simulinka.
+RMSE = 5.9798 rad/s
+MAE = 1.9899 rad/s
+Max |e| = 35.0000 rad/s
+Ut min/max = 53.1000 / 270.5489 V
+Max |Delta Ut/Ts| = 300.0000 V/s
+It min/max = -4.1716 / 7.7443 A
