@@ -7,7 +7,7 @@ clear; clc; close all;
 FIS = readfis('Regulator_LAB5.fis');
 Model = build_model(Data, Config);
 Results = model_testing(Model, Data, Config);
-
+    
 %% WYNIKI
 present_results(Data, Config, FIS, Results);
 open_system(Model);
