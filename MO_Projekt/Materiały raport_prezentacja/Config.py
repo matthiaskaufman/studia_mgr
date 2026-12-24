@@ -1,0 +1,3 @@
+#CES
+RB_POP_PAR = 1000
+RB_RHO_PAR = 0.1
