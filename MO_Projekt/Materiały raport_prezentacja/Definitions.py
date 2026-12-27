@@ -10,7 +10,7 @@ def rosenbrock_info():
     x1_s = -5
     x2_s = 10
     a = 1
-    glob_min = np.array([a,a**2]).T
+    glob_min = np.array([a,a**2])
     rosenbrock = (x1_s,x2_s,glob_min)
     return rosenbrock
 
@@ -25,7 +25,7 @@ def camel(x1,x2):
 def camel_info():
     x1_s = -5
     x2_s = 5
-    glob_min = np.array[0,0].T
+    glob_min = np.array[0,0]
     camel = (x1_s,x2_s,glob_min)
     return camel
 
@@ -40,10 +40,10 @@ def himmelblau(x1,x2):
 def himmelblau_info():
     x1_s = -5
     x2_s = 5
-    glob_min1 = np.array[3,2].T
-    glob_min2 = np.array[-2.805118,3.131312].T
-    glob_min3 = np.array[-3.779310,-3.283186].T
-    glob_min4 = np.array[3.584428,-1.848126].T
+    glob_min1 = np.array[3,2]
+    glob_min2 = np.array[-2.805118,3.131312]
+    glob_min3 = np.array[-3.779310,-3.283186]
+    glob_min4 = np.array[3.584428,-1.848126]
     glob_min = np.array[glob_min1,glob_min2,glob_min3,glob_min4].T
     himmelblau = (x1_s,x2_s,glob_min)
     return himmelblau
